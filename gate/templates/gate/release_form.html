@@ -1,0 +1,52 @@
+
+{% extends "freight/base.html" %}
+
+{% block content %}
+<h1>Container Gate Release</h1>
+
+<div>
+    <p><strong>Gate Pass:</strong> {{ gate_pass.pass_number }}</p>
+    <p><strong>Container:</strong> {{ gate_pass.container.container_number }}</p>
+    <p><strong>Manifest:</strong> {{ gate_pass.container.manifest.manifest_number }}</p>
+    <p><strong>Status:</strong> {{ gate_pass.get_status_display }}</p>
+    <p><strong>Valid Until:</strong> {{ gate_pass.valid_until|date:"d M Y, H:i" }}</p>
+</div>
+
+<hr>
+
+<h2>Release Information</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+    <div>
+        <label for="{{ form.vehicle_registration.id_for_label }}">
+            Vehicle Registration
+        </label>
+        {{ form.vehicle_registration }}
+        {{ form.vehicle_registration.errors }}
+    </div>
+
+    <div>
+        <label for="{{ form.driver_name.id_for_label }}">
+            Driver Name
+        </label>
+        {{ form.driver_name }}
+        {{ form.driver_name.errors }}
+    </div>
+
+    <div>
+        <label for="{{ form.release_notes.id_for_label }}">
+            Release Notes
+        </label>
+        {{ form.release_notes }}
+        {{ form.release_notes.errors }}
+    </div>
+
+    <button type="submit">Confirm Container Release</button>
+</form>
+
+<p><a href="{% url 'gate:dashboard' %}">Back to Gate Dashboard</a></p>
+{% endblock %}

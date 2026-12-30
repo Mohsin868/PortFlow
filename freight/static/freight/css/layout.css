@@ -1,0 +1,84 @@
+/* =========================================
+   PORTFLOW FREIGHT - LAYOUT
+========================================= */
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+/* Header */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #263c57;
+}
+
+.brand {
+    color: #60a5fa;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+/* Cards */
+
+.card {
+    margin-top: 22px;
+    padding: 24px;
+    background: #14243a;
+    border: 1px solid #263c57;
+    border-radius: 14px;
+}
+
+/* Detail grid */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+}
+
+.detail-item {
+    padding: 15px;
+    background: #0b1728;
+    border: 1px solid #263c57;
+    border-radius: 9px;
+}
+
+.detail-label {
+    color: #93a9c2;
+    font-size: 13px;
+}
+
+.detail-value {
+    margin-top: 9px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 14px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .header {
+        align-items: flex-start;
+    }
+}

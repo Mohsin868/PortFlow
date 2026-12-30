@@ -1,0 +1,55 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Create Manifest | PortFlow{% endblock %}
+
+{% block content %}
+
+<h1>Create Freight Manifest</h1>
+
+<p class="subtitle">
+    Register a new freight movement in the PortFlow terminal.
+</p>
+
+<section class="card">
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <p class="subtitle">{{ field.help_text }}</p>
+                {% endif %}
+
+                {{ field.errors }}
+
+            </div>
+
+        {% endfor %}
+
+        <button type="submit" class="button">
+            Create Manifest
+        </button>
+
+        <a href="{% url 'freight:manifest_list' %}"
+           class="button button-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}

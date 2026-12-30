@@ -1,0 +1,63 @@
+
+{% extends "freight/base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Assess Customs Duty</h1>
+    <p>
+        Declaration: {{ declaration.declaration_number }}
+    </p>
+</div>
+
+<div class="content-card">
+    <h2>Duty Assessment Information</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="form-group">
+            <label for="{{ form.duty_type.id_for_label }}">
+                Duty Type
+            </label>
+            {{ form.duty_type }}
+            {{ form.duty_type.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.taxable_amount.id_for_label }}">
+                Taxable Amount ({{ declaration.currency }})
+            </label>
+            {{ form.taxable_amount }}
+            {{ form.taxable_amount.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.rate_percent.id_for_label }}">
+                Duty Rate (%)
+            </label>
+            {{ form.rate_percent }}
+            {{ form.rate_percent.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.notes.id_for_label }}">
+                Assessment Notes
+            </label>
+            {{ form.notes }}
+            {{ form.notes.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Duty Assessment
+        </button>
+
+        <a href="{% url 'customs:declaration_detail' declaration.pk %}">
+            Cancel
+        </a>
+    </form>
+</div>
+
+{% endblock %}

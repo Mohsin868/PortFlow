@@ -1,0 +1,77 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Create Invoice | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Create Customs Invoice</h1>
+        <p>Generate an invoice from an approved customs declaration.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Declaration Information</h2>
+
+    <div class="detail-grid">
+        <div>
+            <strong>Declaration Number</strong>
+            <p>{{ declaration.declaration_number }}</p>
+        </div>
+
+        <div>
+            <strong>Container Number</strong>
+            <p>{{ declaration.container.container_number }}</p>
+        </div>
+
+        <div>
+            <strong>Declared Value</strong>
+            <p>{{ declaration.currency }} {{ declaration.declared_value }}</p>
+        </div>
+
+        <div>
+            <strong>Customs Status</strong>
+            <p>{{ declaration.get_status_display }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Invoice Details</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                    <div class="field-error">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">
+            Generate Invoice
+        </button>
+
+        <a href="{% url 'customs:declaration_detail' declaration.pk %}">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Assign Container | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Assign Container to Yard</h1>
+        <p>Select an arrived container and an available yard slot.</p>
+    </div>
+
+    <a href="{% url 'yard:dashboard' %}" class="btn">
+        Back to Yard Dashboard
+    </a>
+</div>
+
+<div class="panel" style="max-width: 700px; margin-top: 24px;">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.container.id_for_label }}">
+                Container
+            </label>
+
+            {{ form.container }}
+
+            {% for error in form.container.errors %}
+                <p class="form-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.slot.id_for_label }}">
+                Yard Slot
+            </label>
+
+            {{ form.slot }}
+
+            {% for error in form.slot.errors %}
+                <p class="form-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn">
+            Assign Container
+        </button>
+    </form>
+</div>
+{% endblock %}

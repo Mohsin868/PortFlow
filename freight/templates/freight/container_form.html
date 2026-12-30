@@ -1,0 +1,52 @@
+{% extends "freight/base.html" %}
+
+{% block title %}Register Container | PortFlow{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Register Container</h1>
+    <p>Add a shipping container to manifest {{ manifest.manifest_number }}.</p>
+</div>
+
+<div class="card">
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            <div class="error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <button type="submit" class="btn">
+            Register Container
+        </button>
+
+        <a href="{% url 'freight:manifest_detail' manifest.pk %}" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+{% endblock %}

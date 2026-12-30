@@ -1,0 +1,218 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}{{ manifest.manifest_number }} | PortFlow{% endblock %}
+
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-top:30px;">
+
+    <div>
+        <h1 style="margin:0;">Manifest Details</h1>
+        <p class="subtitle">{{ manifest.manifest_number }}</p>
+    </div>
+
+    <a href="{% url 'freight:manifest_list' %}" class="button button-secondary">
+        Back to Manifests
+    </a>
+
+</div>
+
+<section class="card">
+
+    <h2>Manifest Overview</h2>
+
+    <div class="detail-grid">
+
+        <div class="detail-item">
+            <div class="detail-label">Manifest Number</div>
+            <div class="detail-value">{{ manifest.manifest_number }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Transport Mode</div>
+            <div class="detail-value">{{ manifest.get_transport_mode_display }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Carrier</div>
+            <div class="detail-value">{{ manifest.carrier_name }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Current Status</div>
+            <div class="detail-value">{{ manifest.get_status_display }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Origin</div>
+            <div class="detail-value">{{ manifest.origin }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Destination</div>
+            <div class="detail-value">{{ manifest.destination }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Expected Arrival</div>
+            <div class="detail-value">
+                {{ manifest.expected_arrival|default:"Not specified" }}
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Actual Arrival</div>
+            <div class="detail-value">
+                {{ manifest.actual_arrival|default:"Not arrived" }}
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Created By</div>
+            <div class="detail-value">{{ manifest.created_by.username }}</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Submitted At</div>
+            <div class="detail-value">
+                {{ manifest.submitted_at|default:"Not submitted" }}
+            </div>
+        </div>
+
+    </div>
+
+    {% if manifest.notes %}
+        <h3>Additional Notes</h3>
+        <p class="subtitle">{{ manifest.notes }}</p>
+    {% endif %}
+
+</section>
+
+
+{% if user.role == "freight_operator" or user.role == "administrator" or user.is_superuser %}
+
+    <div class="actions" style="margin: 20px 0; display: flex; gap: 12px; flex-wrap: wrap;">
+
+        {% if manifest.status == "draft" %}
+
+            <a href="{% url 'freight:wagon_create' manifest.pk %}" class="btn">
+                + Register Wagon
+            </a>
+
+            <a href="{% url 'freight:container_create' manifest.pk %}" class="btn">
+                + Register Container
+            </a>
+
+            <form method="post" action="{% url 'freight:manifest_submit' manifest.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn">
+                    Submit Manifest
+                </button>
+            </form>
+
+        {% elif manifest.status == "submitted" %}
+
+            <form method="post" action="{% url 'freight:manifest_arrival' manifest.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn">
+                    Record Arrival
+                </button>
+            </form>
+        
+        {% elif manifest.status == "arrived" %}
+
+            <form method="post" action="{% url 'freight:manifest_start_processing' manifest.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn">
+                    Start Processing
+                </button>
+            </form>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+
+<section class="card">
+
+    <h2>Registered Wagons</h2>
+
+    {% if manifest.wagons.all %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Wagon Number</th>
+                        <th>Type</th>
+                        <th>Sequence</th>
+                        <th>Capacity (Tons)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for wagon in manifest.wagons.all %}
+                        <tr>
+                            <td>{{ wagon.wagon_number }}</td>
+                            <td>{{ wagon.wagon_type }}</td>
+                            <td>{{ wagon.sequence_number }}</td>
+                            <td>{{ wagon.payload_capacity_tons }}</td>
+                            <td>{{ wagon.get_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <div class="empty">No wagons registered for this manifest.</div>
+    {% endif %}
+
+</section>
+
+<section class="card">
+
+    <h2>Registered Containers</h2>
+
+    {% if manifest.containers.all %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Container Number</th>
+                        <th>Wagon</th>
+                        <th>Size</th>
+                        <th>Type</th>
+                        <th>Weight (Tons)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for container in manifest.containers.all %}
+                        <tr>
+                            <td>{{ container.container_number }}</td>
+                            <td>{{ container.wagon|default:"Not assigned" }}</td>
+                            <td>{{ container.get_size_type_display }}</td>
+                            <td>{{ container.get_container_type_display }}</td>
+                            <td>{{ container.gross_weight_tons }}</td>
+                            <td>{{ container.get_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <div class="empty">No containers registered for this manifest.</div>
+    {% endif %}
+
+</section>
+
+{% endblock %}
+

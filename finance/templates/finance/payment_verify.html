@@ -1,0 +1,92 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Verify Payment | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Payment Verification</h1>
+        <p>Review and record a financial verification decision.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Payment Information</h2>
+
+    <div class="detail-grid">
+        <div>
+            <strong>Payment Reference</strong>
+            <p>{{ payment.reference_number }}</p>
+        </div>
+
+        <div>
+            <strong>Invoice Number</strong>
+            <p>{{ payment.invoice.invoice_number }}</p>
+        </div>
+
+        <div>
+            <strong>Amount</strong>
+            <p>{{ payment.invoice.currency }} {{ payment.amount }}</p>
+        </div>
+
+        <div>
+            <strong>Payment Method</strong>
+            <p>{{ payment.get_payment_method_display }}</p>
+        </div>
+
+        <div>
+            <strong>Payment Date</strong>
+            <p>{{ payment.payment_date|date:"d M Y" }}</p>
+        </div>
+
+        <div>
+            <strong>Recorded By</strong>
+            <p>{{ payment.recorded_by.username }}</p>
+        </div>
+
+        <div>
+            <strong>Current Status</strong>
+            <p>{{ payment.get_status_display }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Verification Decision</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                    <div class="field-error">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">
+            Submit Verification Decision
+        </button>
+
+        <a href="{% url 'finance:invoice_detail' payment.invoice.pk %}">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

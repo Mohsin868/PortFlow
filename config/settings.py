@@ -46,6 +46,13 @@ CSRF_TRUSTED_ORIGINS = [
 
 INSTALLED_APPS = [
     "accounts",
+    "yard",
+    "freight",
+    "customs",
+    "finance",
+    "warehouse",
+    "security",
+    "gate",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -145,4 +152,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Custom authentication user model
 AUTH_USER_MODEL = "accounts.User"
-
+# Authentication redirects
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/accounts/dashboard/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"

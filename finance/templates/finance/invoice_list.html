@@ -1,0 +1,56 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Finance | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Finance Management</h1>
+        <p>Manage customs invoices and monitor outstanding payments.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Invoice Register</h2>
+    <p>All invoices generated from approved customs declarations.</p>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice Number</th>
+                    <th>Declaration</th>
+                    <th>Amount</th>
+                    <th>Currency</th>
+                    <th>Status</th>
+                    <th>Issued At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td>{{ invoice.invoice_number }}</td>
+                    <td>{{ invoice.declaration.declaration_number }}</td>
+                    <td>{{ invoice.total_amount }}</td>
+                    <td>{{ invoice.currency }}</td>
+                    <td>{{ invoice.get_status_display }}</td>
+                    <td>{{ invoice.issued_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        <a href="{% url 'finance:invoice_detail' invoice.pk %}">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No invoices have been generated yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

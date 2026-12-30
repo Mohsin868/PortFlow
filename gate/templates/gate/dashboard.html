@@ -1,0 +1,133 @@
+
+{% extends "freight/base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Gate Management</h1>
+        <p>Verify clearance, issue gate passes and manage container releases.</p>
+    </div>
+</div>
+
+<h2>Container Clearance</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Container</th>
+                <th>Manifest</th>
+                <th>Clearance Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in container_data %}
+            <tr>
+                <td>{{ item.container.container_number }}</td>
+                <td>{{ item.container.manifest.manifest_number }}</td>
+                <td>
+                    {% if item.errors %}
+                        <strong>Blocked</strong>
+                        <ul>
+                            {% for error in item.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <strong>Eligible for Gate Pass</strong>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not item.errors %}
+                        <a href="{% url 'gate:pass_issue' item.container.pk %}">
+                            Review and Issue Gate Pass
+                        </a>
+                    {% else %}
+                        <span>Clearance pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No containers currently in the yard.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Gate Pass Register</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Pass Number</th>
+                <th>Container</th>
+                <th>Status</th>
+                <th>Issued By</th>
+                <th>Valid Until</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for gate_pass in gate_passes %}
+            <tr>
+                <td>{{ gate_pass.pass_number }}</td>
+                <td>{{ gate_pass.container.container_number }}</td>
+                <td>{{ gate_pass.get_status_display }}</td>
+                <td>{{ gate_pass.issued_by }}</td>
+                <td>{{ gate_pass.valid_until|date:"d M Y, H:i" }}</td>
+                <td>
+                    {% if gate_pass.status == "issued" %}
+                        <a href="{% url 'gate:container_release' gate_pass.pk %}">
+                            Release Container
+                        </a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No gate passes issued yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Release Register</h2>
+
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Container</th>
+                <th>Gate Pass</th>
+                <th>Vehicle</th>
+                <th>Driver</th>
+                <th>Released By</th>
+                <th>Release Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for release in releases %}
+            <tr>
+                <td>{{ release.container.container_number }}</td>
+                <td>{{ release.gate_pass.pass_number }}</td>
+                <td>{{ release.vehicle_registration }}</td>
+                <td>{{ release.driver_name }}</td>
+                <td>{{ release.released_by }}</td>
+                <td>{{ release.released_at|date:"d M Y, H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No containers released yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

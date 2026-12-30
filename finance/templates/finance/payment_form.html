@@ -1,0 +1,72 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Record Payment | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Record Payment</h1>
+        <p>Submit a payment for financial verification.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Invoice Summary</h2>
+
+    <div class="detail-grid">
+        <div>
+            <strong>Invoice Number</strong>
+            <p>{{ invoice.invoice_number }}</p>
+        </div>
+
+        <div>
+            <strong>Invoice Amount</strong>
+            <p>{{ invoice.currency }} {{ invoice.total_amount }}</p>
+        </div>
+
+        <div>
+            <strong>Invoice Status</strong>
+            <p>{{ invoice.get_status_display }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Payment Information</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                    <div class="field-error">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">
+            Submit Payment
+        </button>
+
+        <a href="{% url 'finance:invoice_detail' invoice.pk %}">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

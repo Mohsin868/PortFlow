@@ -1,0 +1,93 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Freight Manifests | PortFlow{% endblock %}
+
+{% block content %}
+
+<h1>Freight Management</h1>
+
+<p class="subtitle">
+    Manage freight manifests, monitor transportation
+    and track incoming cargo.
+</p>
+
+<div style="margin-top:25px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+    <div>
+        <h2 style="margin:0;">Manifest Register</h2>
+        <p class="subtitle">All registered freight manifests</p>
+    </div>
+
+    {% if perms %}
+        {% if user.is_authenticated %}
+            {% if user.role == "administrator" or user.role == "freight_operator" or user.is_superuser %}
+                <a href="{% url 'freight:manifest_create' %}" class="button">
+                    + Create Manifest
+                </a>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+</div>
+
+<section class="card">
+
+    {% if manifests %}
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Manifest Number</th>
+                        <th>Carrier</th>
+                        <th>Transport</th>
+                        <th>Origin</th>
+                        <th>Destination</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for manifest in manifests %}
+                        <tr>
+                            <td>
+                                <strong>{{ manifest.manifest_number }}</strong>
+                            </td>
+
+                            <td>{{ manifest.carrier_name }}</td>
+
+                            <td>{{ manifest.get_transport_mode_display }}</td>
+
+                            <td>{{ manifest.origin }}</td>
+
+                            <td>{{ manifest.destination }}</td>
+
+                            <td>
+                                <span class="status">
+                                    {{ manifest.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a href="{% url 'freight:manifest_detail' manifest.pk %}">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Freight Manifests Yet</h3>
+            <p>No manifests have been registered in the system.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

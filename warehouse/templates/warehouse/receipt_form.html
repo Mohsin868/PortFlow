@@ -1,0 +1,57 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Receive Container | PortFlow{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div>
+        <h1>Receive Container</h1>
+        <p>Record the arrival of an approved container into warehouse storage.</p>
+    </div>
+</section>
+
+<section class="card">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.container.id_for_label }}">Container</label>
+            {{ form.container }}
+            {{ form.container.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.storage_location.id_for_label }}">
+                Storage Location
+            </label>
+            {{ form.storage_location }}
+            {{ form.storage_location.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.notes.id_for_label }}">Notes</label>
+            {{ form.notes }}
+            {{ form.notes.errors }}
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Confirm Warehouse Receipt
+            </button>
+
+            <a href="{% url 'warehouse:dashboard' %}" class="btn">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

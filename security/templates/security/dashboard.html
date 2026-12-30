@@ -1,0 +1,117 @@
+
+{% extends "freight/base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Security Clearance</h1>
+        <p>Monitor container inspections and security holds.</p>
+    </div>
+
+    <div class="actions">
+        {% if can_perform_security_check %}
+            <a class="btn btn-primary"
+               href="{% url 'security:inspection_create' %}">
+                Record Inspection
+            </a>
+        {% endif %}
+
+        {% if can_manage_holds %}
+            <a class="btn btn-secondary"
+               href="{% url 'security:hold_create' %}">
+                Place Security Hold
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Security Inspections</h2>
+
+    {% if inspections %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Container</th>
+                        <th>Inspection Type</th>
+                        <th>Outcome</th>
+                        <th>Officer</th>
+                        <th>Inspection Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inspection in inspections %}
+                        <tr>
+                            <td>{{ inspection.container.container_number }}</td>
+                            <td>{{ inspection.get_inspection_type_display }}</td>
+                            <td>{{ inspection.get_outcome_display }}</td>
+                            <td>{{ inspection.inspected_by.username }}</td>
+                            <td>
+                                {% if inspection.inspected_at %}
+                                    {{ inspection.inspected_at|date:"d M Y, H:i" }}
+                                {% else %}
+                                    Pending
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No security inspections recorded yet.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Security Holds</h2>
+
+    {% if holds %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Container</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Imposed By</th>
+                        <th>Imposed At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hold in holds %}
+                        <tr>
+                            <td>{{ hold.container.container_number }}</td>
+                            <td>{{ hold.reason }}</td>
+                            <td>{{ hold.get_status_display }}</td>
+                            <td>{{ hold.imposed_by.username }}</td>
+                            <td>{{ hold.imposed_at|date:"d M Y, H:i" }}</td>
+                            <td>
+                                {% if can_manage_holds and hold.status == "active" %}
+                                    <form method="post"
+                                          action="{% url 'security:hold_release' hold.pk %}">
+                                        {% csrf_token %}
+                                        <input type="text"
+                                               name="resolution_notes"
+                                               placeholder="Resolution notes"
+                                               required>
+                                        <button type="submit">
+                                            Release Hold
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No security holds recorded.</p>
+    {% endif %}
+</section>
+{% endblock %}

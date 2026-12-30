@@ -1,0 +1,128 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Invoice Details | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Invoice Details</h1>
+        <p>{{ invoice.invoice_number }}</p>
+    </div>
+
+    <a href="{% url 'finance:invoice_list' %}">
+        Back to Invoice Register
+    </a>
+</div>
+
+<div class="card">
+    <h2>Invoice Information</h2>
+
+    <div class="detail-grid">
+        <div>
+            <strong>Invoice Number</strong>
+            <p>{{ invoice.invoice_number }}</p>
+        </div>
+
+        <div>
+            <strong>Declaration</strong>
+            <p>{{ invoice.declaration.declaration_number }}</p>
+        </div>
+
+        <div>
+            <strong>Container</strong>
+            <p>{{ invoice.declaration.container.container_number }}</p>
+        </div>
+
+        <div>
+            <strong>Total Amount</strong>
+            <p>{{ invoice.currency }} {{ invoice.total_amount }}</p>
+        </div>
+
+        <div>
+            <strong>Verified Payments</strong>
+            <p>{{ invoice.currency }} {{ verified_total }}</p>
+        </div>
+
+        <div>
+            <strong>Outstanding Balance</strong>
+            <p>{{ invoice.currency }} {{ outstanding }}</p>
+        </div>
+
+        <div>
+            <strong>Status</strong>
+            <p>{{ invoice.get_status_display }}</p>
+        </div>
+
+        <div>
+            <strong>Issue Date</strong>
+            <p>{{ invoice.issued_at|date:"d M Y H:i" }}</p>
+        </div>
+
+        <div>
+            <strong>Due Date</strong>
+            <p>{{ invoice.due_date|date:"d M Y"|default:"Not specified" }}</p>
+        </div>
+    </div>
+
+    {% if can_record_payment and outstanding > 0 %}
+        <a
+            href="{% url 'finance:payment_create' invoice.pk %}"
+            class="btn btn-primary"
+        >
+            Record Payment
+        </a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Payment History</h2>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Payment Date</th>
+                    <th>Status</th>
+                    <th>Recorded By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.reference_number }}</td>
+                    <td>{{ invoice.currency }} {{ payment.amount }}</td>
+                    <td>{{ payment.get_payment_method_display }}</td>
+                    <td>{{ payment.payment_date|date:"d M Y" }}</td>
+                    <td>{{ payment.get_status_display }}</td>
+                    <td>{{ payment.recorded_by.username }}</td>
+                    <td>
+                        {% if payment.status == "pending" and can_verify_payment %}
+                            <a href="{% url 'finance:payment_verify' payment.pk %}">
+                                Review Payment
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">No payments recorded for this invoice.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if invoice.notes %}
+<div class="card">
+    <h2>Invoice Notes</h2>
+    <p>{{ invoice.notes|linebreaks }}</p>
+</div>
+{% endif %}
+{% endblock %}

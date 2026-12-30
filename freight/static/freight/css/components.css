@@ -1,0 +1,174 @@
+/* =========================================
+   PORTFLOW FREIGHT - COMPONENTS
+========================================= */
+
+/* Buttons */
+
+.button,
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.button:hover,
+.btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.button-secondary,
+.btn-secondary {
+    background: #263c57;
+    border-color: #263c57;
+}
+
+.button-secondary:hover,
+.btn-secondary:hover {
+    background: #344d6b;
+    border-color: #344d6b;
+}
+
+.button:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid rgba(96, 165, 250, 0.5);
+    outline-offset: 3px;
+}
+
+/* Action groups */
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* Messages */
+
+.messages {
+    margin-top: 20px;
+}
+
+.message {
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    background: #123c35;
+    border: 1px solid #166534;
+    border-radius: 8px;
+    color: #86efac;
+}
+
+/* Forms */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    color: #eaf0f8;
+    background: #0b1728;
+    border: 1px solid #344b66;
+    border-radius: 7px;
+    font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid #3b82f6;
+    border-color: #3b82f6;
+}
+
+.error,
+.errorlist {
+    color: #fca5a5;
+}
+
+.errorlist {
+    padding-left: 20px;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 6px;
+    color: #93a9c2;
+}
+
+/* Tables */
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 700px;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #263c57;
+}
+
+th {
+    color: #93c5fd;
+    font-size: 13px;
+}
+
+td {
+    color: #dbe5f1;
+}
+
+/* Status */
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #263c57;
+    font-size: 12px;
+}
+
+/* Empty states */
+
+.empty {
+    padding: 35px;
+    text-align: center;
+    color: #a8b7ca;
+}

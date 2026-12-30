@@ -1,0 +1,101 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Warehouse Management | PortFlow{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div>
+        <h1>Warehouse Management</h1>
+        <p>Manage container receipts, storage locations and warehouse operations.</p>
+    </div>
+
+    {% if can_receive_container %}
+        <a href="{% url 'warehouse:receipt_create' %}" class="btn btn-primary">
+            + Receive Container
+        </a>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Storage Locations</h2>
+
+    {% if locations %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Warehouse</th>
+                        <th>Zone</th>
+                        <th>Location</th>
+                        <th>Capacity (tons)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for location in locations %}
+                        <tr>
+                            <td>{{ location.zone.warehouse.name }}</td>
+                            <td>{{ location.zone.code }}</td>
+                            <td>{{ location.location_code }}</td>
+                            <td>{{ location.capacity_tons }}</td>
+                            <td>{{ location.get_status_display }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No warehouse storage locations have been configured.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Warehouse Receipts</h2>
+
+    {% if receipts %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Container</th>
+                        <th>Storage Location</th>
+                        <th>Received By</th>
+                        <th>Received At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for receipt in receipts %}
+                        <tr>
+                            <td>{{ receipt.container.container_number }}</td>
+                            <td>{{ receipt.storage_location.location_code }}</td>
+                            <td>{{ receipt.received_by.username }}</td>
+                            <td>{{ receipt.received_at|date:"d M Y, h:i A" }}</td>
+                            <td>{{ receipt.get_status_display }}</td>
+                            <td>
+                                {% if receipt.status == "received" and can_store_container %}
+                                    <form method="post"
+                                          action="{% url 'warehouse:receipt_store' receipt.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary">
+                                            Mark Stored
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No warehouse receipts have been recorded yet.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

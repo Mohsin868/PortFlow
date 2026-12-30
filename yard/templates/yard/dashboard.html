@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Yard Dashboard | PortFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 20px;
+            font-family: Arial, sans-serif;
+            background: #0b1728;
+            color: #eaf0f8;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #263c57;
+        }
+
+        .brand {
+            color: #60a5fa;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .back {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+        .action-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 18px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #1d4ed8;
+        }
+
+        h1 {
+            margin-top: 35px;
+        }
+
+        .subtitle {
+            color: #a8b7ca;
+            line-height: 1.6;
+        }
+
+        .yard-card {
+            margin-top: 25px;
+            padding: 25px;
+            background: #14243a;
+            border: 1px solid #263c57;
+            border-radius: 14px;
+        }
+
+        .yard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .yard-code {
+            color: #93c5fd;
+            font-size: 13px;
+        }
+
+        .location {
+            color: #a8b7ca;
+            margin-top: 5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(145px, 1fr)
+            );
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat {
+            padding: 18px;
+            background: #0b1728;
+            border: 1px solid #263c57;
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            color: #a8b7ca;
+            font-size: 13px;
+        }
+
+        .stat-value {
+            margin-top: 10px;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .available { color: #4ade80; }
+        .occupied { color: #60a5fa; }
+        .blocked { color: #f87171; }
+        .maintenance { color: #fbbf24; }
+
+        .utilization {
+            margin-top: 25px;
+        }
+
+        .progress {
+            height: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+            background: #263c57;
+            border-radius: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 20px;
+        }
+
+        .empty {
+            margin-top: 30px;
+            padding: 35px;
+            text-align: center;
+            color: #a8b7ca;
+            background: #14243a;
+            border: 1px solid #263c57;
+            border-radius: 14px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .yard-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <header class="header">
+        <div class="brand">PORTFLOW</div>
+
+        <a class="back" href="{% url 'dashboard' %}">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <h1>Yard Operations</h1>
+
+    <p class="subtitle">
+        Monitor dry-port storage facilities, slot availability
+        and yard utilization.
+    </p>
+
+    {% if user.role == "yard_operator" or user.role == "administrator" or user.is_superuser %}
+        <a href="{% url 'yard:assign_container' %}" class="action-btn">
+            + Assign Container to Yard
+        </a>
+    {% endif %}
+
+    {% for item in yard_data %}
+
+        <section class="yard-card">
+
+            <div class="yard-heading">
+                <div>
+                    <h2>{{ item.yard.name }}</h2>
+
+                    <div class="yard-code">
+                        {{ item.yard.code }}
+                    </div>
+
+                    <div class="location">
+                        {{ item.yard.location }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <div class="stat-label">Total Slots</div>
+                    <div class="stat-value">
+                        {{ item.capacity.total_slots }}
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">Available</div>
+                    <div class="stat-value available">
+                        {{ item.capacity.available_slots }}
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">Occupied</div>
+                    <div class="stat-value occupied">
+                        {{ item.capacity.occupied_slots }}
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">Blocked</div>
+                    <div class="stat-value blocked">
+                        {{ item.capacity.blocked_slots }}
+                    </div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">Maintenance</div>
+                    <div class="stat-value maintenance">
+                        {{ item.capacity.maintenance_slots }}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="utilization">
+
+                <strong>
+                    Slot Utilization:
+                    {{ item.capacity.utilization_percentage }}%
+                </strong>
+
+                <div class="progress">
+                    <div
+                        class="progress-bar"
+                        style="width: {{ item.capacity.utilization_percentage }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+        </section>
+
+    {% empty %}
+
+        <div class="empty">
+            <h2>No Active Yards</h2>
+
+            <p>
+                No active yard facilities are currently available.
+            </p>
+        </div>
+
+    {% endfor %}
+
+</main>
+
+</body>
+</html>

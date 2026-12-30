@@ -1,0 +1,81 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PortFlow{% endblock %}</title>
+
+    <!-- Base Styles -->
+    <link rel="stylesheet" href="{% static 'freight/css/base.css' %}">
+
+    <!-- Layout Styles -->
+    <link rel="stylesheet" href="{% static 'freight/css/layout.css' %}">
+
+    <!-- Component Styles -->
+    <link rel="stylesheet" href="{% static 'freight/css/components.css' %}">
+
+    {% block extra_head %}{% endblock %}
+
+</head>
+
+<body>
+
+<main class="container">
+
+    <header class="header">
+
+        <div class="brand">
+            PORTFLOW
+        </div>
+
+        <nav class="nav">
+
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+
+            <a href="{% url 'freight:manifest_list' %}">Freight</a>
+
+            <a href="{% url 'yard:dashboard' %}">Yard</a>
+
+            <a href="{% url 'customs:declaration_list' %}">Customs</a>
+            
+            <a href="{% url 'warehouse:dashboard' %}">Warehouse</a>
+
+            <a href="{% url 'finance:invoice_list' %}">Finance</a>
+            
+            <a href="{% url 'security:dashboard' %}">Security</a>
+
+            <a href="{% url 'gate:dashboard' %}">Gate</a>
+
+        </nav>
+
+    </header>
+
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+</body>
+
+</html>

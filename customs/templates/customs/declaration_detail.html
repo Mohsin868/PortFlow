@@ -1,0 +1,268 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}{{ declaration.declaration_number }} | Customs | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Customs Declaration</h1>
+        <p>{{ declaration.declaration_number }}</p>
+    </div>
+
+    <a href="{% url 'customs:declaration_list' %}" class="btn btn-secondary">
+        Back to Register
+    </a>
+</div>
+
+<section class="content-section">
+    <h2>Declaration Information</h2>
+
+    <div class="detail-grid">
+        <div>
+            <strong>Declaration Number</strong>
+            <p>{{ declaration.declaration_number }}</p>
+        </div>
+
+        <div>
+            <strong>Container</strong>
+            <p>{{ declaration.container.container_number }}</p>
+        </div>
+
+        <div>
+            <strong>Goods Description</strong>
+            <p>{{ declaration.goods_description }}</p>
+        </div>
+
+        <div>
+            <strong>Declared Value</strong>
+            <p>{{ declaration.currency }} {{ declaration.declared_value|floatformat:2 }}</p>
+        </div>
+
+        <div>
+            <strong>Country of Origin</strong>
+            <p>{{ declaration.country_of_origin }}</p>
+        </div>
+
+        <div>
+            <strong>Customs Office</strong>
+            <p>{{ declaration.customs_office }}</p>
+        </div>
+
+        <div>
+            <strong>Status</strong>
+            <p>
+                <span class="status-badge status-{{ declaration.status }}">
+                    {{ declaration.get_status_display }}
+                </span>
+            </p>
+        </div>
+
+        <div>
+            <strong>Created By</strong>
+            <p>{{ declaration.created_by.username }}</p>
+        </div>
+
+        <div>
+            <strong>Submitted At</strong>
+            <p>{{ declaration.submitted_at|default:"Not submitted" }}</p>
+        </div>
+    </div>
+
+    {% if declaration.notes %}
+        <div>
+            <strong>Notes</strong>
+            <p>{{ declaration.notes }}</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="content-section">
+    <h2>Declaration Workflow</h2>
+
+    <div class="form-actions">
+        {% if declaration.status == "draft" and can_submit_declaration %}
+            <form method="post" action="{% url 'customs:declaration_submit' declaration.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    Submit Declaration
+                </button>
+            </form>
+        {% endif %}
+
+        {% if declaration.status == "submitted" and can_review_declaration %}
+            <form method="post" action="{% url 'customs:declaration_start_review' declaration.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    Start Review
+                </button>
+            </form>
+        {% endif %}
+
+        {% if declaration.status == "under_review" and 	can_record_inspection %}
+            <a href="{% url 'customs:inspection_create' declaration.pk %}" class="btn btn-primary">
+                Record Inspection
+            </a>
+        {% endif %}
+
+        {% if declaration.status == "under_review" and can_clear_customs %}
+            <form method="post" action="{% url 'customs:declaration_approve' declaration.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">
+                    Approve Declaration
+                </button>
+            </form>
+        {% endif %}
+
+        {% if declaration.status != "rejected" and can_manage_holds %}
+            <a href="{% url 'customs:hold_create' declaration.pk %}" class="btn btn-secondary">
+                Place Customs Hold
+            </a>
+        {% endif %}
+
+        {% if declaration.status == "under_review" or declaration.status == "approved" %}
+            {% if can_assess_duty %}
+                <a href="{% url 'customs:duty_create' declaration.pk %}" class="btn btn-primary">
+                    Assess Duty
+                </a>
+            {% endif %}
+        {% endif %}
+
+
+        {% if can_create_invoice %}
+            <a href="{% url 'finance:invoice_create' declaration.pk %}"
+               class="btn btn-primary">
+                Create Invoice
+            </a>
+        {% endif %}
+
+
+    </div>
+
+    <p>
+        Customs approval does not itself authorize container gate release.
+        Other operational and financial checks remain necessary.
+    </p>
+</section>
+
+<section class="content-section">
+    <h2>Customs Inspections</h2>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Inspection Type</th>
+                    <th>Outcome</th>
+                    <th>Inspector</th>
+                    <th>Inspected At</th>
+                    <th>Findings</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for inspection in declaration.inspections.all %}
+                    <tr>
+                        <td>{{ inspection.get_inspection_type_display }}</td>
+                        <td>{{ inspection.get_outcome_display }}</td>
+                        <td>{{ inspection.inspector.username }}</td>
+                        <td>{{ inspection.inspected_at|default:"Pending" }}</td>
+                        <td>{{ inspection.findings|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">No inspections recorded.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-section">
+    <h2>Customs Duties</h2>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Duty Type</th>
+                    <th>Taxable Amount</th>
+                    <th>Rate</th>
+                    <th>Assessed Amount</th>
+                    <th>Currency</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for duty in declaration.duties.all %}
+                    <tr>
+                        <td>{{ duty.get_duty_type_display }}</td>
+                        <td>{{ duty.taxable_amount|floatformat:2 }}</td>
+                        <td>{{ duty.rate_percent }}%</td>
+                        <td>{{ duty.amount|floatformat:2 }}</td>
+                        <td>{{ duty.currency }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">No customs duties assessed yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-section">
+    <h2>Customs Holds</h2>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Imposed By</th>
+                    <th>Imposed At</th>
+                    <th>Resolution</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for hold in declaration.holds.all %}
+                    <tr>
+                        <td>{{ hold.reason }}</td>
+                        <td>{{ hold.get_status_display }}</td>
+                        <td>{{ hold.imposed_by.username }}</td>
+                        <td>{{ hold.imposed_at }}</td>
+                        <td>{{ hold.resolution_notes|default:"—" }}</td>
+                        <td>
+                            {% if hold.status == "active" and can_manage_holds %}
+                                <form method="post" action="{% url 'customs:hold_release' declaration.pk hold.pk %}">
+                                    {% csrf_token %}
+                                    <input
+                                        type="text"
+                                        name="resolution_notes"
+                                        placeholder="Resolution notes"
+                                        required
+                                    >
+                                    <button type="submit" class="btn btn-primary">
+                                        Release Hold
+                                    </button>
+                                </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">No customs holds recorded.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

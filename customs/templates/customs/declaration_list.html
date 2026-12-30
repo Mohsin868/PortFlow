@@ -1,0 +1,81 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Customs Declarations | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Customs Management</h1>
+        <p>Review declarations, inspections and customs holds.</p>
+    </div>
+
+    {% if can_create_declaration %}
+        <a href="{% url 'customs:declaration_create' %}" class="btn btn-primary">
+            + New Declaration
+        </a>
+    {% endif %}
+</div>
+
+<section class="content-section">
+    <h2>Declaration Register</h2>
+    <p>All registered customs declarations</p>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Declaration No.</th>
+                    <th>Container</th>
+                    <th>Declared Value</th>
+                    <th>Status</th>
+                    <th>Inspections</th>
+                    <th>Active Holds</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for declaration in declarations %}
+                    <tr>
+                        <td>{{ declaration.declaration_number }}</td>
+                        <td>{{ declaration.container.container_number }}</td>
+                        <td>
+                            {{ declaration.currency }}
+                            {{ declaration.declared_value|floatformat:2 }}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ declaration.status }}">
+                                {{ declaration.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ declaration.inspections.count }}</td>
+                        <td>
+                            {% with active_holds=declaration.holds.all %}
+                                {% for hold in active_holds %}
+                                    {% if hold.status == "active" %}
+                                        <span class="status-badge status-rejected">Active</span>
+                                    {% endif %}
+                                {% empty %}
+                                    None
+                                {% endfor %}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            <a href="{% url 'customs:declaration_detail' declaration.pk %}">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            No customs declarations registered yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

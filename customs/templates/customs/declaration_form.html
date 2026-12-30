@@ -1,0 +1,59 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}New Customs Declaration | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>New Customs Declaration</h1>
+        <p>Register a container's customs declaration.</p>
+    </div>
+
+    <a href="{% url 'customs:declaration_list' %}" class="btn btn-secondary">
+        Back to Register
+    </a>
+</div>
+
+<section class="content-section">
+    <h2>Declaration Information</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Create Declaration
+            </button>
+
+            <a href="{% url 'customs:declaration_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}

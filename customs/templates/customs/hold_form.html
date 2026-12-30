@@ -1,0 +1,53 @@
+
+{% extends "freight/base.html" %}
+
+{% block title %}Place Customs Hold | PortFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Place Customs Hold</h1>
+        <p>Declaration: {{ declaration.declaration_number }}</p>
+        <p>Container: {{ declaration.container.container_number }}</p>
+    </div>
+
+    <a href="{% url 'customs:declaration_detail' declaration.pk %}" class="btn btn-secondary">
+        Back to Declaration
+    </a>
+</div>
+
+<section class="content-section">
+    <h2>Hold Information</h2>
+
+    <p>
+        An active customs hold will prevent the declaration from receiving
+        customs approval until the hold is resolved.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="reason">Reason for Customs Hold</label>
+
+            <textarea
+                id="reason"
+                name="reason"
+                rows="5"
+                required
+                placeholder="Explain why this container is being placed on hold..."
+            ></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Place Hold
+            </button>
+
+            <a href="{% url 'customs:declaration_detail' declaration.pk %}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+{% endblock %}
