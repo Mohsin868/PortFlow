@@ -1,113 +1,112 @@
-# PortFlow
+﻿# PortFlow
 ### Smart Dry-Port, Customs & Freight Rail Hub Management System
 
-PortFlow is an academic full-stack web application designed to simulate the operational activities of an inland dry port and freight terminal.
+PortFlow is an academic full-stack Django application that simulates the operational activities of an inland dry port and freight terminal.
 
-The system brings together freight transport, container management, yard operations, customs processing, inspections, financial clearance, warehouse operations and controlled gate release within one centralized platform.
+It provides a centralized platform for freight processing, container management, yard operations, customs clearance, financial processing, warehouse operations, security inspections, and controlled gate release.
 
-> **Project status:** Planning and system design completed; application implementation is forthcoming.
+> **Project status:** Core application implemented. End-to-end workflow demonstrated. Automated test suite passing.
 
 ---
 
 ## 1. Project Overview
 
-Dry ports coordinate multiple operational departments and stakeholders. Managing freight movements, container records, customs declarations, inspections, payments and final release requires accurate records and coordination.
+PortFlow models the operational journey of freight containers through a simulated dry-port environment.
 
-PortFlow aims to provide a centralized operational environment where authorized users can manage these activities and track the progress of freight containers.
+The application coordinates operational departments and enforces backend validation before containers can be released.
 
 The system emphasizes:
+
 - Centralized operational records.
 - Role-based access control.
-- Traceable container lifecycle management.
+- Container lifecycle management.
 - Departmental workflow coordination.
-- Controlled release authorization.
-- Financial and customs accountability.
+- Customs and financial accountability.
+- Warehouse and security verification.
+- Controlled gate-pass issuance and release.
 - Automated testing and data integrity.
 
-## 2. Core Modules
+## 2. Implemented Modules
 
 | Module | Responsibility |
 |---|---|
-| Authentication and Authorization | User accounts, roles and permissions |
-| Customer Management | Importers, clearing agents and contacts |
-| Transport Management | Trains, wagons, trucks, drivers and movements |
-| Manifest Management | Freight manifests and cargo details |
-| Container Management | Container registration and identification |
-| Weighbridge | Weight records and discrepancy checks |
-| Yard Management | Yard zones, slots, allocation and movement |
-| Customs Management | Declarations, HS codes, decisions and holds |
-| Risk Assessment | Operational risk indicators and advisory assessment |
-| Inspection Management | Physical inspection and simulated X-ray records |
-| Financial Management | Duties, invoices, payments and adjustments |
-| Warehouse Management | Warehouse allocation and dispatch |
-| Release Management | Centralized release eligibility verification |
-| Gate Management | Gate passes, security checks and exit records |
-| Document Management | Operational documents and revisions |
-| Notifications | Operational notifications |
-| Audit Management | Accountability and activity history |
-| Dashboards and Reports | Operational summaries and reporting |
+| Accounts | Authentication, user accounts, roles and permissions |
+| Freight | Freight manifests and container records |
+| Yard | Yard zones, slots and container allocation |
+| Customs | Declarations, inspections, duty assessment and holds |
+| Finance | Invoices, duties and payment verification |
+| Warehouse | Warehouse receipts, storage and allocation |
+| Security | Security inspections and security holds |
+| Gate | Gate-pass issuance and container release |
+| QA | Testing and development quality-assurance support |
 
-These are planned modules; their implementation status will be tracked separately.
+The application uses Django's modular architecture to separate operational responsibilities.
 
 ## 3. Critical Release Control
 
-A central business principle of PortFlow is that a container must not leave the terminal unless all applicable release conditions are satisfied.
+A central business principle of PortFlow is:
 
-The release verification process is intended to check:
+**A container must not leave the terminal unless all required release conditions are satisfied.**
 
-1. Customs clearance.
-2. Completion of required inspections.
-3. Financial clearance.
-4. Required warehouse authorization.
-5. Absence of applicable active holds and blocking exceptions.
-6. Required security authorization.
+Before gate-pass issuance and final release, backend services verify the applicable conditions, including:
 
-Gate-pass issuance and exit recording must follow successful release verification.
+1. Container is currently in the yard.
+2. Freight manifest is in the required processing state.
+3. Customs declaration is approved.
+4. No active customs hold exists.
+5. Customs duties have been assessed.
+6. Financial invoice is paid.
+7. Verified payments cover the invoice total.
+8. Warehouse receipt is stored.
+9. Required security inspection has passed.
+10. No active security hold exists.
 
-Machine learning may support advisory risk assessment, but it must never independently authorize a container's release.
+The release service rechecks eligibility when the container is released. Expired, used, or invalid gate passes cannot be reused.
+
+Critical operations use database transactions and backend validation.
+
+Machine-learning risk assessment, where developed, is advisory and must never independently authorize container release.
 
 ## 4. Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Programming Language | Python 3.14 |
-| Backend Framework | Django 5.2 LTS |
-| Database | PostgreSQL 18 |
+| Programming Language | Python 3.13 |
+| Backend Framework | Django 5.2.20 |
+| Database | PostgreSQL 18.6 |
 | Database Access | Django ORM |
 | Database Driver | Psycopg 3 |
 | Frontend | Django Templates |
-| UI Framework | Bootstrap 5 |
 | Markup and Styling | HTML5 and CSS3 |
-| Client-side Interactivity | Vanilla JavaScript |
-| Charts | Chart.js |
-| Data Processing | Pandas and NumPy |
-| Machine Learning | Scikit-learn |
-| Model Persistence | Joblib |
+| Client-side Interactivity | JavaScript |
 | Testing | Django TestCase and pytest-django |
-| PDF Generation | ReportLab |
 | Version Control | Git and GitHub |
 | Development Environment | Visual Studio Code and PowerShell |
 
-The exact installed package versions will be recorded in the project's dependency files during implementation.
+Exact dependency versions are maintained in the project dependency files.
 
 ## 5. Architecture
 
-PortFlow follows a modular Django monolith architecture.
+PortFlow follows a **modular Django monolith architecture**.
 
-The planned application structure separates:
+The application separates:
+
 - Presentation and request handling.
-- Business services and workflow logic.
-- Data models and database relationships.
+- Business workflow and service logic.
+- Database models and relationships.
 - Authentication and authorization.
-- Reporting and supporting functionality.
+- Operational modules.
+- Testing and quality assurance.
 
-Critical business operations will use backend validation and appropriate database transactions.
+Django Templates provide the server-rendered user interface.
 
-Django Templates will provide the server-rendered user interface rather than a separate React application.
+PostgreSQL provides persistent relational data storage.
+
+Critical business operations apply backend validation and database transactions to protect operational integrity.
 
 ## 6. User Roles
 
-The planned operational roles include:
+The application defines the following operational roles:
 
 - Administrator
 - Freight Operator
@@ -120,99 +119,133 @@ The planned operational roles include:
 - Security Officer
 - Yard Operator
 
-Access will be restricted according to role permissions and applicable record ownership rules.
+Access to operational functionality is controlled through role-based permissions.
 
 ## 7. Repository Structure
 
-The documentation structure currently includes:
-
-    PortFlow/
-    |
-    +-- docs/
-    |   +-- architecture/
-    |   +-- database/
-    |   +-- decisions/
-    |   +-- design/
-    |   +-- planning/
-    |   +-- presentation/
-    |   +-- references/
-    |   +-- security/
-    |   +-- testing/
-    |   +-- user-manual/
-    |   +-- workflows/
-    |
-    +-- README.md
-    +-- CHANGELOG.md
-    +-- .gitignore
-
-The Django application directories and configuration files will be added after the documentation review.
+```text
+PortFlow/
+|
++-- accounts/       # Authentication and permissions
++-- config/         # Django project configuration
++-- freight/        # Freight and container management
++-- yard/           # Yard operations
++-- customs/        # Customs processing
++-- finance/        # Financial operations
++-- warehouse/      # Warehouse management
++-- security/       # Security inspections and holds
++-- gate/           # Gate passes and container release
++-- qa/             # Quality assurance support
+|
++-- docs/
+|   +-- architecture/
+|   +-- database/
+|   +-- decisions/
+|   +-- design/
+|   +-- planning/
+|   +-- presentation/
+|   +-- references/
+|   +-- security/
+|   +-- testing/
+|   +-- user-manual/
+|   +-- workflows/
+|
++-- manage.py
++-- requirements.txt
++-- pytest.ini
++-- README.md
++-- CHANGELOG.md
++-- .gitignore
+```
 
 ## 8. Documentation
+
+Project documentation is maintained under `docs/`.
 
 | Document | Purpose |
 |---|---|
 | PROJECT_SCOPE.md | Project objectives and boundaries |
 | REQUIREMENTS.md | Functional and non-functional requirements |
-| MASTER_ROADMAP.md | Overall implementation roadmap |
-| SPRINT_TRACKER.md | Daily development progress |
-| COMPLETION_MATRIX.md | Requirement-to-test traceability |
+| MASTER_ROADMAP.md | Overall development roadmap |
+| SPRINT_TRACKER.md | Development progress |
+| COMPLETION_MATRIX.md | Requirement and implementation traceability |
 | TECH_STACK.md | Technology selection |
-| SYSTEM_ARCHITECTURE.md | System structure and architecture |
+| SYSTEM_ARCHITECTURE.md | System architecture |
 | DATABASE_DESIGN.md | Database design and relationships |
-| DATA_DICTIONARY.md | Planned model and field definitions |
+| DATA_DICTIONARY.md | Model and field definitions |
 | BUSINESS_WORKFLOWS.md | Operational business processes |
 | CONTAINER_LIFECYCLE.md | Container states and transitions |
 | SECURITY_PLAN.md | Security and access-control requirements |
 | TEST_STRATEGY.md | Testing approach |
-| UI_UX_PLAN.md | User interface and experience |
-| ARCHITECTURE_DECISIONS.md | Recorded architectural decisions |
+| UI_UX_PLAN.md | Interface design |
+| ARCHITECTURE_DECISIONS.md | Architectural decisions |
 | DEMO_AND_VIVA_PLAN.md | Academic demonstration preparation |
 
-## 9. Project Boundaries
+## 9. Testing and Verification
+
+The automated Django test suite currently contains **137 tests**, all passing in the latest full-suite run.
+
+The following verification commands have also completed successfully:
+
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test -v 1
+```
+
+Latest verified results:
+
+- 137 tests passed.
+- No Django system-check issues.
+- No uncommitted model migration changes detected.
+
+## 10. Demonstrated Operational Workflow
+
+The end-to-end demonstration includes:
+
+1. Freight manifest processing.
+2. Container registration.
+3. Yard allocation.
+4. Customs declaration and inspection.
+5. Duty assessment.
+6. Invoice and payment verification.
+7. Warehouse receipt and storage.
+8. Security inspection and hold management.
+9. Gate-pass issuance.
+10. Final container release and departure recording.
+
+The demonstration successfully processed container `MSCU7654321` through the release workflow.
+
+## 11. Project Boundaries
 
 PortFlow is an academic operational simulation.
 
-It does not claim to provide live integration with:
+It does not claim live integration with:
+
 - Pakistan Customs or FBR systems.
 - WeBOC or Pakistan Single Window.
 - Commercial banking or payment gateways.
 - Live railway tracking infrastructure.
 - Physical X-ray or scanning equipment.
 
-External processes will be represented through controlled application workflows and simulated records.
+External processes are represented through controlled application workflows and simulated records.
 
-## 10. Development Priorities
-
-Development will follow this order:
-
-1. Project foundation and database configuration.
-2. Authentication and authorization.
-3. Transport, manifests and container management.
-4. Yard management.
-5. Customs and inspections.
-6. Financial and warehouse operations.
-7. Release verification and gate management.
-8. Documents, audit and notifications.
-9. Dashboards and reporting.
-10. Testing, stabilization and demonstration preparation.
-
-A working end-to-end operational workflow takes priority over optional enhancements.
-
-## 11. Demonstration Target
+## 12. Academic Demonstration
 
 **Academic demonstration target: 5 January 2027.**
 
-The demonstration will focus on a complete container-processing scenario, including arrival, registration, yard allocation, customs processing, inspections, financial clearance, release verification and gate exit.
+The demonstration focuses on the complete container-processing lifecycle, departmental coordination, access control, release verification, and gate exit.
 
-## 12. Project Documentation and Progress
+## 13. Project Progress
 
-Development progress is maintained through:
+Development progress and implementation traceability are maintained through:
+
 - `docs/planning/SPRINT_TRACKER.md`
 - `docs/planning/COMPLETION_MATRIX.md`
 - `docs/planning/MASTER_ROADMAP.md`
 - `CHANGELOG.md`
 
-Only implemented and verified functionality will be represented as completed.
+Only implemented and verified functionality should be represented as completed.
 
 ---
 
